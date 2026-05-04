@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forfettario Pro Cloud</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        // Configurazione basata sui tuoi dati
+        const firebaseConfig = {
+          apiKey: "AIzaSyBXeTNC7FhSuteNlqesFb3G-HkSm6bNJmQ",
+          authDomain: "gestione-contabile-domestica.firebaseapp.com",
+          projectId: "gestione-contabile-domestica",
+          storageBucket: "gestione-contabile-domestica.firebasestorage.app",
+          messagingSenderId: "703334655562",
+          appId: "1:703334655562:web:f05e1266dbf0123e8aa8b3",
+          measurementId: "G-LTYLRBLWG0"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+
+        window.login = () => signInWithPopup(auth, provider);
+        window.logout = () => signOut(auth);
+
+        onAuthStateChanged(auth, (user) => {
+            document.getElementById('login-screen').classList.toggle('hidden', !!user);
+            document.getElementById('app-content').classList.toggle('hidden', !user);
+            if(user) {
+                document.getElementById('user-name').innerText = user.displayName;
+                // Qui carichiamo i dati dal database
+            }
+        });
+    </script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div id="login-screen" class="flex flex-col items-center justify-center min-h-screen p-6 text-center">
+        <h1 class="text-3xl font-bold text-blue-600 mb-4">Forfettario Pro</h1>
+        <p class="mb-8 text-gray-600">Accedi per sincronizzare fatture, affitti e scadenze.</p>
+        <button onclick="login()" class="bg-blue-600 text-white px-8 py-3 rounded-full font-bold shadow-lg">Accedi con Google</button>
+    </div>
+
+    <div id="app-content" class="hidden">
+        <header class="bg-white p-4 shadow-md flex justify-between items-center">
+            <span class="font-bold text-blue-600 uppercase">Gestione Contabile</span>
+            <button onclick="logout()" class="text-xs text-red-500 underline">Esci (<span id="user-name"></span>)</button>
+        </header>
+        <main class="p-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm">
+                <p class="text-gray-400 text-sm italic">Pronto per inserire i dati. I tuoi parametri forfettari e Inarcassa sono attivi.</p>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
